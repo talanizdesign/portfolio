@@ -252,11 +252,20 @@ var AWA_REVEAL_READY = true;
     b.addEventListener('click', function () { activate(b.dataset.phase); });
   });
 
-  // Activate from hash, else the first enabled phase.
-  var hash = (location.hash || '').replace('#', '');
+  // Activate from the hash — on load, and whenever it changes (deep links,
+  // back/forward) — else the first enabled phase. Non-phase hashes (e.g. the
+  // design-system sub-nav anchors) are ignored so they don't reset the phase.
   var valid = [];
   btns.forEach(function (b) { if (!b.disabled) valid.push(b.dataset.phase); });
-  activate(valid.indexOf(hash) !== -1 ? hash : valid[0]);
+  function phaseFromHash() {
+    var h = (location.hash || '').replace('#', '');
+    return valid.indexOf(h) !== -1 ? h : null;
+  }
+  activate(phaseFromHash() || valid[0]);
+  window.addEventListener('hashchange', function () {
+    var h = phaseFromHash();
+    if (h) activate(h);
+  });
 })();
 
 /* ---- Progressive disclosure: reveal .reveal elements as they enter ---- */
